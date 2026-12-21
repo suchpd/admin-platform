@@ -1,0 +1,51 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/admin_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=true}
+    username: ${DB_USERNAME:admin}
+    password: ${DB_PASSWORD}
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 32
+          max-idle: 16
+          min-idle: 4
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # 生产环境禁止清库
+    clean-disabled: true
+
+logging:
+  level:
+    root: info
+    com.company.admin: info
+  file:
+    name: ${LOG_PATH:./logs}/app.log
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+knife4j:
+  enable: false
+
+admin:
+  jwt:
+    # 必须注入，缺失则启动失败，避免用弱密钥上生产
+    secret: ${JWT_SECRET}

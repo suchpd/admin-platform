@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.company</groupId>
+        <artifactId>admin-platform</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>admin-modules</artifactId>
+    <packaging>pom</packaging>
+    <name>admin-modules</name>
+    <description>业务模块聚合。子模块之间禁止互相依赖，跨模块协作走 admin-api 契约或事件</description>
+
+    <modules>
+        <module>admin-system</module>
+        <module>admin-workflow</module>
+        <module>admin-wechat</module>
+        <module>admin-biz</module>
+    </modules>
+</project>

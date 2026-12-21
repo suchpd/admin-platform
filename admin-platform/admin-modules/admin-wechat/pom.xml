@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.company</groupId>
+        <artifactId>admin-modules</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>admin-wechat</artifactId>
+    <name>admin-wechat</name>
+    <description>微信公众号与消息中心：渠道抽象、站内信、微信模板消息</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.company</groupId>
+            <artifactId>admin-framework</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.company</groupId>
+            <artifactId>admin-api</artifactId>
+        </dependency>
+
+        <!-- 微信 SDK：当前未认证阶段不创建 WxMpService Bean，不会影响启动 -->
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>weixin-java-mp</artifactId>
+        </dependency>
+    </dependencies>
+</project>

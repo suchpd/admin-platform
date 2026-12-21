@@ -1,0 +1,68 @@
+# ===== Java / Maven =====
+target/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+
+# ===== IDE =====
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+*.factorypath
+nbproject/
+out/
+
+# ===== 前端 =====
+node_modules/
+dist/
+dist-ssr/
+.pnpm-store/
+.vite/
+coverage/
+*.tsbuildinfo
+*.local
+
+# ===== 运行产物 =====
+logs/
+uploads/
+*.log
+data/
+tmp/
+temp/
+
+# ===== 密钥与本地配置（严禁提交） =====
+# application-dev.yml 含真实数据库账号密码，仓库只保留 application-dev.example.yml
+application-dev.yml
+application-local.yml
+application-local.yaml
+application-*.local.yml
+.env
+.env.local
+.env.*.local
+*.pem
+*.p12
+*.jks
+*.keystore
+
+# ===== 工具安装包 / 二进制（不属于源码） =====
+*.AppImage
+*.exe
+*.dmg
+*.pkg
+*.msi
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+desktop.ini
