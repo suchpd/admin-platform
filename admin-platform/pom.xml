@@ -9,7 +9,7 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>admin-platform</name>
-    <description>企业内部管理系统 - 模块化单体后端</description>
+    <description>云枢项目管理平台 - 模块化单体后端</description>
 
     <modules>
         <module>admin-common</module>
@@ -35,6 +35,8 @@
         <knife4j.version>4.5.0</knife4j.version>
         <flowable.version>7.0.1</flowable.version>
         <weixin.version>4.6.0</weixin.version>
+        <minio.version>8.5.17</minio.version>
+        <poi.version>5.3.0</poi.version>
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
     </properties>
 
@@ -82,6 +84,26 @@
             <dependency>
                 <groupId>com.company</groupId>
                 <artifactId>admin-biz</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.company</groupId>
+                <artifactId>admin-project</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.company</groupId>
+                <artifactId>admin-task</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.company</groupId>
+                <artifactId>admin-collab</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.company</groupId>
+                <artifactId>admin-meeting</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -136,6 +158,16 @@
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>weixin-java-mp</artifactId>
                 <version>${weixin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.minio</groupId>
+                <artifactId>minio</artifactId>
+                <version>${minio.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

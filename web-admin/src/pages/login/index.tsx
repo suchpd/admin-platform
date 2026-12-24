@@ -212,7 +212,7 @@ export default function LoginPage() {
 
           {import.meta.env.DEV && <p className="login-hint">开发环境默认账号 admin / admin123</p>}
         </div>
-        <footer className="login-footer">© 2026 企业内部管理系统</footer>
+        <footer className="login-footer">© 2026 云枢项目管理平台</footer>
       </main>
     </div>
   );

@@ -20,5 +20,9 @@
         <module>admin-workflow</module>
         <module>admin-wechat</module>
         <module>admin-biz</module>
+        <module>admin-project</module>
+        <module>admin-task</module>
+        <module>admin-collab</module>
+        <module>admin-meeting</module>
     </modules>
 </project>

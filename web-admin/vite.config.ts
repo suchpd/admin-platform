@@ -15,7 +15,7 @@ export default defineConfig({
     proxy: {
       // 开发环境走代理，避免 CORS；后端 context-path 为 /api
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:18080',
         changeOrigin: true,
       },
     },

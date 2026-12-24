@@ -1,4 +1,4 @@
-# 企业内部管理系统
+# 云枢项目管理平台
 
 前后端分离的企业内部管理系统底座，模块化单体架构。
 
@@ -50,7 +50,7 @@ mvn clean package -DskipTests
 java -jar admin-boot/target/admin-platform.jar
 ```
 
-服务地址 `http://localhost:8080/api`，接口文档 `http://localhost:8080/api/doc.html`。
+服务地址 `http://localhost:18080/api`，接口文档 `http://localhost:18080/api/doc.html`。
 
 ### 3. 启动前端
 

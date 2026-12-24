@@ -4,14 +4,21 @@ import {
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  SettingOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { ProLayout } from '@ant-design/pro-components';
-import { Avatar, Badge, Breadcrumb, Dropdown, Spin, Tooltip } from 'antd';
-import { useMemo, useState } from 'react';
+import { Avatar, Badge, Breadcrumb, Dropdown, Empty, Form, Input, Modal, Popover, Spin, Tooltip, message } from 'antd';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { logout as logoutApi } from '@/api/auth';
+import {
+  pageNotifications,
+  readAllNotifications,
+  readNotification,
+  unreadNotificationCount,
+  type PmNotification,
+} from '@/api/pm/notification';
+import { changeOwnPassword } from '@/api/system/user';
 import { useUserStore } from '@/store/user';
 import { clearTokens } from '@/utils/auth';
 import { toMenuData, type MenuNode } from '@/utils/dynamicRoute';
@@ -262,13 +269,73 @@ export default function BasicLayout() {
   const routers = useUserStore((state) => state.routers);
   const reset = useUserStore((state) => state.reset);
   const [collapsed, setCollapsed] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const [notices, setNotices] = useState<PmNotification[]>([]);
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const [pwdOpen, setPwdOpen] = useState(false);
+  const [pwdForm] = Form.useForm<{ oldPassword: string; newPassword: string; confirm: string }>();
 
-  const menuData = useMemo(
-    () => [
-      { path: '/dashboard', name: '工作台', icon: <SettingOutlined /> },
-      ...toMenuData(routers),
-    ],
-    [routers],
+  /** 左侧菜单完全由后端 /auth/routers 返回的菜单树生成（工作台等入口同样来自数据库菜单） */
+  const menuData = useMemo(() => toMenuData(routers), [routers]);
+
+  const refreshUnread = useCallback(() => {
+    unreadNotificationCount()
+      .then((count) => setUnread(Number(count) || 0))
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    refreshUnread();
+  }, [refreshUnread, location.pathname]);
+
+  const loadNotices = useCallback(() => {
+    pageNotifications({ pageNum: 1, pageSize: 10 })
+      .then((res) => setNotices(res.rows ?? []))
+      .catch(() => undefined);
+  }, []);
+
+  const noticeContent = (
+    <div style={{ width: 340 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <span style={{ fontWeight: 600 }}>消息通知</span>
+        <a
+          onClick={async () => {
+            await readAllNotifications();
+            loadNotices();
+            refreshUnread();
+          }}
+        >
+          全部已读
+        </a>
+      </div>
+      <div style={{ maxHeight: 320, overflowY: 'auto' }}>
+        {notices.length === 0 ? (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无通知" />
+        ) : (
+          notices.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                padding: '8px 6px',
+                borderBottom: '1px solid #f1f5f9',
+                cursor: item.isRead ? 'default' : 'pointer',
+                opacity: item.isRead ? 0.65 : 1,
+              }}
+              onClick={async () => {
+                if (item.isRead) return;
+                await readNotification(item.id);
+                loadNotices();
+                refreshUnread();
+              }}
+            >
+              <div style={{ fontSize: 13, fontWeight: item.isRead ? 400 : 600, color: '#0f172a' }}>{item.title}</div>
+              {item.content && <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{item.content}</div>}
+              <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>{item.createTime}</div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
   );
 
   /** 面包屑：菜单树里从根到当前页的链路，末级不可点 */
@@ -320,8 +387,8 @@ export default function BasicLayout() {
     <div className="app-shell">
       <style>{styles}</style>
       <ProLayout
-        title="企业管理系统"
-        logo={<span className="app-logo-mark">企</span>}
+        title="云枢项目管理平台"
+        logo={<span className="app-logo-mark">枢</span>}
         layout="side"
         fixSiderbar
         siderWidth={216}
@@ -343,13 +410,24 @@ export default function BasicLayout() {
             <Breadcrumb items={crumbItems} />
           </div>
           <div className="app-header-right">
-            <Tooltip title="消息通知">
-              <Badge dot offset={[-6, 6]} color="#f97316">
-                <span className="header-action">
-                  <BellOutlined />
-                </span>
-              </Badge>
-            </Tooltip>
+            <Popover
+              trigger="click"
+              placement="bottomRight"
+              open={noticeOpen}
+              onOpenChange={(open) => {
+                setNoticeOpen(open);
+                if (open) loadNotices();
+              }}
+              content={noticeContent}
+            >
+              <Tooltip title="消息通知">
+                <Badge count={unread} size="small" overflowCount={99} offset={[-4, 4]}>
+                  <span className="header-action">
+                    <BellOutlined />
+                  </span>
+                </Badge>
+              </Tooltip>
+            </Popover>
             <Tooltip title="全屏">
               <span className="header-action" onClick={toggleFullscreen}>
                 <FullscreenOutlined />
@@ -358,10 +436,18 @@ export default function BasicLayout() {
             <span className="app-header-divider" />
             <Dropdown
               menu={{
-                items: [{ key: 'logout', icon: <LogoutOutlined />, label: '退出登录' }],
+                items: [
+                  { key: 'password', icon: <UserOutlined />, label: '修改密码' },
+                  { type: 'divider' },
+                  { key: 'logout', icon: <LogoutOutlined />, label: '退出登录' },
+                ],
                 onClick: ({ key }) => {
                   if (key === 'logout') {
                     handleLogout();
+                  }
+                  if (key === 'password') {
+                    pwdForm.resetFields();
+                    setPwdOpen(true);
                   }
                 },
               }}
@@ -375,6 +461,49 @@ export default function BasicLayout() {
         </header>
         <Outlet />
       </ProLayout>
+      <Modal
+        title="修改密码"
+        open={pwdOpen}
+        onCancel={() => setPwdOpen(false)}
+        destroyOnClose
+        onOk={() => pwdForm.submit()}
+      >
+        <Form
+          form={pwdForm}
+          layout="vertical"
+          onFinish={async (values) => {
+            await changeOwnPassword(values.oldPassword, values.newPassword);
+            message.success('密码修改成功，请重新登录');
+            setPwdOpen(false);
+            clearTokens();
+            reset();
+            navigate('/login', { replace: true });
+          }}
+        >
+          <Form.Item name="oldPassword" label="原密码" rules={[{ required: true, message: '请输入原密码' }]}>
+            <Input.Password />
+          </Form.Item>
+          <Form.Item name="newPassword" label="新密码" rules={[{ required: true, message: '请输入新密码' }, { min: 8, message: '至少 8 位' }]}>
+            <Input.Password />
+          </Form.Item>
+          <Form.Item
+            name="confirm"
+            label="确认新密码"
+            dependencies={['newPassword']}
+            rules={[
+              { required: true, message: '请再次输入新密码' },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue('newPassword') === value) return Promise.resolve();
+                  return Promise.reject(new Error('两次输入的密码不一致'));
+                },
+              }),
+            ]}
+          >
+            <Input.Password />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 }

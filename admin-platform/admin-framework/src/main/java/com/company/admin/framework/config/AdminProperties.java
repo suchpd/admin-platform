@@ -46,5 +46,16 @@ public class AdminProperties {
         /** local / minio */
         private String storageType = "local";
         private String localPath = "./uploads";
+        private Minio minio = new Minio();
+
+        @Data
+        public static class Minio {
+            private String endpoint = "http://127.0.0.1:9000";
+            private String accessKey = "minioadmin";
+            private String secretKey = "minioadmin";
+            private String bucket = "admin-platform";
+            private String region = "us-east-1";
+            private int presignExpireSeconds = 300;
+        }
     }
 }

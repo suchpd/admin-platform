@@ -6,7 +6,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * Web 配置。
- * <p>开发阶段前端 3000 端口直连 8080 需要 CORS；生产走 Nginx 同源代理，
+ * <p>开发阶段前端 3000 端口直连 18080 需要 CORS；生产走 Nginx 同源代理，
  * 建议把 allowedOriginPatterns 收窄为实际域名。</p>
  */
 @Configuration

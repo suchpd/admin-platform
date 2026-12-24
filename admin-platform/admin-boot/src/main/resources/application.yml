@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 18080
   servlet:
     context-path: /api
     encoding:
@@ -17,8 +17,8 @@ spring:
     default-property-inclusion: non_null
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 20MB
+      max-file-size: 50MB
+      max-request-size: 60MB
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/**/*.xml
@@ -68,5 +68,13 @@ admin:
     # 公众号未认证阶段保持 false，消息只走站内信
     enabled: false
   file:
-    storage-type: local
+    # local：存本地目录 ./uploads；minio：存 MinIO，凭证建议通过环境变量注入
+    storage-type: ${FILE_STORAGE_TYPE:local}
     local-path: ./uploads
+    minio:
+      endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+      access-key: ${MINIO_ACCESS_KEY:minioadmin}
+      secret-key: ${MINIO_SECRET_KEY:minioadmin}
+      bucket: ${MINIO_BUCKET:admin-platform}
+      region: us-east-1
+      presign-expire-seconds: 300

@@ -3,7 +3,6 @@ import { Spin } from 'antd';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import BasicLayout from '@/layouts/BasicLayout';
 import LoginPage from '@/pages/login';
-import Dashboard from '@/pages/dashboard';
 import { getInfo, getRouters } from '@/api/auth';
 import { useUserStore } from '@/store/user';
 import { clearTokens, getAccessToken } from '@/utils/auth';
@@ -30,7 +29,7 @@ function PageLoading() {
 /**
  * 动态路由。
  * <p>路由与菜单全部来自 /auth/routers：后端按当前用户角色过滤 sys_menu，
- * 返回该用户能访问的目录与菜单，前端不再维护静态路由表。
+ * 返回该用户能访问的目录与菜单，前端不再维护静态路由表（包括工作台）。
  * 刷新页面时若本地无路由缓存，会重新拉取权限上下文。</p>
  */
 export default function AppRouter() {
@@ -67,6 +66,11 @@ export default function AppRouter() {
   }, [booting, setUser, setRouters]);
 
   const flatRoutes = useMemo(() => flattenRoutes(routers), [routers]);
+  /** 默认首页：优先工作台，没有工作台权限时落到第一个可访问菜单 */
+  const defaultPath = useMemo(() => {
+    const dashboard = flatRoutes.find((item) => item.path === '/dashboard');
+    return dashboard?.path ?? flatRoutes[0]?.path ?? '/login';
+  }, [flatRoutes]);
 
   if (booting) {
     return <PageLoading />;
@@ -85,8 +89,7 @@ export default function AppRouter() {
             </RequireAuth>
           }
         >
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
+          <Route index element={<Navigate to={defaultPath} replace />} />
 
           {flatRoutes.map((item) => {
             const Component = resolveComponent(item.component);
@@ -107,7 +110,7 @@ export default function AppRouter() {
           })}
         </Route>
 
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to={defaultPath} replace />} />
       </Routes>
     </BrowserRouter>
   );

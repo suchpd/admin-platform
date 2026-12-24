@@ -31,6 +31,22 @@
             <groupId>com.company</groupId>
             <artifactId>admin-biz</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.company</groupId>
+            <artifactId>admin-project</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.company</groupId>
+            <artifactId>admin-task</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.company</groupId>
+            <artifactId>admin-collab</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.company</groupId>
+            <artifactId>admin-meeting</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>com.mysql</groupId>
